@@ -1,19 +1,38 @@
-# Taranis USB
+# Taranis USB · FrSky Taranis X9D Plus joystick for FPV simulators
 
-Turn an **original FrSky Taranis X9D Plus** into a USB joystick for FPV simulators and games. Leave the power switch **OFF**. The tested radio ran from a USB data cable with a flat battery and a dark screen. The joystick program runs in RAM until you unplug it.
+Use a **FrSky Taranis X9D Plus (X9D+)** as a USB HID joystick for FPV drone simulators and games, even with a dead battery. On the tested pre-2019 OpenTX radio, a Mini-USB data cable powered the controls with the switch **OFF** and the screen dark. The program runs in RAM until you unplug it. No firmware flashing or trainer cable is required.
+
+[Project website](https://rameerez.github.io/taranis-usb/) · [Identify your radio](#is-my-taranis-x9d-compatible) · [Set up the joystick](#first-use) · [FPV controls and button map](docs/pilot-guide.md) · [Troubleshooting](#troubleshooting)
 
 - **8 analog axes** with measured endpoints, independent centers, reversal and noise suppression.
 - **28 digital inputs** including both ends of each three-position switch, both trim sets and all six front keys.
 - **Listen** to identify any control by moving it. See its radio label, zero-based index and one-based game number.
 - **Local calibration** with live preview, restore, export and import. The radio sends calibrated reports directly to the game. You can close the panel.
 
-[Read the FPV pilot guide and complete control map](docs/pilot-guide.md) · [How it works](#how-it-works) · [Troubleshooting](#troubleshooting)
+## Is my Taranis X9D compatible?
+
+The tested transmitter's rear label says **Taranis X9D**. Its installed OpenTX firmware identifies it as an **X9D Plus**. Use these shared markings to recognize the radio family, then confirm the hardware revision and run `python taranis.py probe` before pairing.
+
+| Where to look | What the tested radio shows |
+| --- | --- |
+| Radio family | FrSky 2.4 GHz ACCST Digital Telemetry Radio System |
+| Manufacturer | FrSky Electronic Co., Ltd. · Made in China |
+| Case and conformity marking | Taranis X9D · CE 2200 |
+| FCC ID | **XYFX91216DK** · product code **X91216DK** |
+| Printed electrical rating | **DC 7.2V 260mA** (7.2 V DC, 260 mA) |
+| Rear ports | DSC · USB · HEADPHONES. Use the Mini-USB data port. |
+| OpenTX target | `opentx-taranis-plus` · pre-2019 X9D Plus |
+| USB with the radio switched off | STM32 BOOTLOADER · USB VID:PID `0483:DF11` |
+
+The [FrSky FCC label exhibit](https://fcc.report/FCC-ID/XYFX91216DK/1997136.pdf) documents the shared ID and rating. The [FrSky X9D Plus manual](https://horejsi.cz/DataFilesEN/hyperion/FRS-X9DPLUS-MAN.pdf) shows the controls. The rating is printed on the transmitter. **Never apply 7.2 V to the USB port.** This software does not charge the battery.
+
+**A matching sticker alone is insufficient.** The plain X9D and X9D Plus 2019 are outside the tested target. If the model or the probe result is uncertain, stop before pairing. Keep serial numbers, USB device fingerprints and pairing files private.
 
 ![Taranis USB calibration dashboard with two live sticks, eight axes, a Listen button and 28 contacts. Example readings.](docs/panel.png)
 
 ## Before connecting
 
-This is experimental software for **private simulator testing**. Hardware verified on one **pre-2019 X9D Plus running OpenTX**, using macOS and Chrome. Check the actual model and revision. The plain X9D, X9D Plus 2019, other radios, modified boards and other firmware builds are outside the tested target. A matching STM32 USB name alone proves very little. Leave the model checks intact.
+This is experimental software for **private simulator testing**. Hardware verified on one **pre-2019 X9D Plus running OpenTX**, using macOS and Chrome. Other radios, modified boards and other firmware builds are unverified. Leave the model checks intact.
 
 This project uses the shared [pid.codes test identifier 1209:0001](https://pid.codes/1209/0001/). It is **not unique** and is restricted to private testing. Never use it on devices you distribute, sell or manufacture. This repository distributes source only. Acquire an appropriate USB identifier before shipping hardware.
 
@@ -70,6 +89,7 @@ Build and pair on that computer. In **Calibration ranges & response**, use **Exp
 | Symptom | Check |
 | --- | --- |
 | The screen stays dark | Expected. Check `probe` or the joystick name on the computer. |
+| My Mac sees STM32 BOOTLOADER instead of a joystick | This is the initial DFU device. Follow [First use](#first-use) to confirm the model, pair and start. After unplugging, repeat [Next session](#next-session). |
 | No bootloader | Try a direct USB data cable, unplug other bootloaders, leave the switch off and reconnect. If the joystick is already running, use `start` to reapply settings. |
 | Unsupported label or different radio | Stop and verify the revision, installed firmware and pairing. Do not remove the identity checks or flash a different firmware just to pass them. |
 | Profile cannot be applied | Close other calibration panels, check HID permissions and retry `start`. A second computer needs its own pairing. |

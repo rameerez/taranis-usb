@@ -1,0 +1,21 @@
+title: Taranis USB
+url: https://rameerez.github.io
+baseurl: /taranis-usb
+repository: rameerez/taranis-usb
+markdown: kramdown
+plugins:
+  - jekyll-optional-front-matter
+  - jekyll-sitemap
+optional_front_matter:
+  remove_originals: true
+titles_from_headings:
+  enabled: false
+defaults:
+  - scope:
+      path: "pilot-guide.md"
+    values:
+      layout: default
+      title: "FrSky Taranis X9D Plus button map & FPV simulator controls"
+      description: "Find the Taranis X9D+ button numbers for SF, SH, SA–SG, trims, sliders and keys. Set up Mode 2 throttle, arming, Acro rates and calibration for FPV simulators."
+      permalink: /pilot-guide/
+      guide: true

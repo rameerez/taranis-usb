@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title | escape }}</title>
+  <meta name="description" content="{{ page.description | escape }}">
+  <meta name="theme-color" content="#111516">
+  {% assign canonical = page.url | replace: 'index.html', '' | absolute_url %}
+  <link rel="icon" href="{{ '/icon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:title" content="{{ page.title | escape }}">
+  <meta property="og:description" content="{{ page.description | escape }}">
+  <meta property="og:type" content="{% if page.guide %}article{% else %}website{% endif %}">
+  <meta property="og:site_name" content="Taranis USB">
+  <meta property="og:image" content="{{ '/panel.png' | absolute_url }}">
+  <meta property="og:image:alt" content="Taranis USB calibration panel showing stick travel, switch positions and the X9D Plus button map">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    {% if page.guide %}"@type": "TechArticle",
+    "headline": {{ page.title | jsonify }},{% else %}"@type": "SoftwareSourceCode",
+    "name": "Taranis USB",
+    "codeRepository": "https://github.com/rameerez/taranis-usb",
+    "programmingLanguage": ["C", "Python", "JavaScript"],
+    "license": "https://spdx.org/licenses/GPL-3.0-or-later.html",{% endif %}
+    "description": {{ page.description | jsonify }},
+    "url": {{ canonical | jsonify }},
+    "image": {{ '/panel.png' | absolute_url | jsonify }}
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="{{ '/' | relative_url }}"><i aria-hidden="true"></i>Taranis USB</a>
+    <nav aria-label="Main"><a href="{{ '/' | relative_url }}#identify">Model ID</a><a href="{{ '/pilot-guide/' | relative_url }}"{% if page.guide %} aria-current="page"{% endif %}>Control map</a><a href="https://github.com/rameerez/taranis-usb">GitHub ↗</a></nav>
+  </header>
+  <main{% if page.guide %} class="guide"{% endif %}>
+    {{ content }}
+  </main>
+  <footer>
+    <span>Taranis USB · GPL-3.0-or-later</span>
+    <a href="https://github.com/rameerez/taranis-usb/issues">Report an issue ↗</a>
+    <p>Independent project for private simulator testing. No affiliation with FrSky, OpenTX or Betaflight.</p>
+  </footer>
+</body>
+</html>

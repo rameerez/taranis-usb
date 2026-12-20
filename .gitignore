@@ -13,3 +13,6 @@ __pycache__/
 .cache/
 .pytest_cache/
 .ruff_cache/
+/docs/_site/
+/docs/.jekyll-cache/
+/docs/.jekyll-metadata

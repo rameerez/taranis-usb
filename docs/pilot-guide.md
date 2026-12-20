@@ -1,4 +1,8 @@
-# Which switch do I flip?
+# FrSky Taranis X9D Plus · FPV simulator controls and button map
+
+This guide maps all 8 axes and 28 buttons on the original **Taranis X9D+** using Taranis USB. If your rear label reads **X9D**, check the [model markings and OpenTX version](https://github.com/rameerez/taranis-usb#is-my-taranis-x9d-compatible) before setup.
+
+## Which switch do I flip to arm an FPV drone in a simulator?
 
 **Start with SF.** It is the long two-position switch on the top left. It stays where you put it, so you can feel whether your simulated quad is armed. The matching long switch on the top right, **SH**, springs back when released. That makes it useful for a one-shot action like resetting a simulator.
 
@@ -86,4 +90,4 @@ Betaflight's [flight modes guide](https://betaflight.com/docs/wiki/guides/curren
 
 Consult the flight controller's [safety guide](https://betaflight.com/docs/wiki/guides/current/Safety), [arming checks](https://betaflight.com/docs/wiki/guides/current/Arming-Sequence-And-Safety) and [failsafe procedure](https://betaflight.com/docs/wiki/guides/current/Failsafe) for the installed version.
 
-[Back to setup and calibration](../README.md)
+[Back to USB joystick setup and calibration](https://github.com/rameerez/taranis-usb#first-use)

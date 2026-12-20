@@ -1,0 +1,70 @@
+---
+layout: default
+title: "FrSky Taranis X9D Plus USB joystick for FPV simulators"
+description: "Use a pre-2019 FrSky Taranis X9D+ as a USB joystick with a dead battery. Identify the X9D label, check OpenTX, calibrate 8 axes and map 28 buttons on macOS."
+---
+<section class="hero">
+  <div>
+    <div class="overline">FrSky · X9D Plus · OpenTX</div>
+    <h1>Your Taranis X9D+ as a <em>USB joystick.</em></h1>
+    <p>Fly an FPV drone simulator with your FrSky Taranis X9D Plus, even with a dead battery. A Mini-USB data cable powers the controls while the radio stays switched off.</p>
+    <div class="actions"><a class="cta" href="#identify">Check my radio ↓</a><a href="{{ '/pilot-guide/' | relative_url }}">See the button map →</a></div>
+    <p class="fine">Tested on one pre-2019 X9D+ with macOS and Chrome.</p>
+  </div>
+  <a class="preview" href="{{ '/panel.png' | relative_url }}" aria-label="View full-size calibration panel">
+    <img src="{{ '/panel.png' | relative_url }}" width="1200" height="1217" fetchpriority="high" alt="Calibration example with 8 axes, 28 buttons and Listen identifying the SF switch">
+  </a>
+</section>
+<section class="split" id="identify">
+  <div>
+    <div class="overline">01 / Identification</div>
+    <h2>Does your label say Taranis X9D?</h2>
+    <p>Ours does too. The rear label identifies a family of transmitters. The installed OpenTX build on the tested unit says <code>opentx-taranis-plus</code>.</p>
+    <p>Look for the original <strong>FrSky 2.4 GHz ACCST Taranis X9D Plus</strong>, also called the X9D+. The plain X9D and X9D Plus 2019 are outside the tested target. If you cannot confirm the revision, stop before pairing.</p>
+    <p class="links"><a href="https://fcc.report/FCC-ID/XYFX91216DK/1997136.pdf">FCC label filing ↗</a> <a href="https://horejsi.cz/DataFilesEN/hyperion/FRS-X9DPLUS-MAN.pdf">FrSky manual ↗</a></p>
+  </div>
+  <div class="label">
+    <div class="overline">Rear label reference</div>
+    <h3>TARANIS X9D</h3>
+    <p>Digital Telemetry Radio System</p>
+    <dl>
+      <dt>FCC ID</dt><dd>XYFX91216DK</dd>
+      <dt>Product code</dt><dd>X91216DK</dd>
+      <dt>Marking</dt><dd>CE 2200</dd>
+      <dt>Rating</dt><dd>DC 7.2V 260mA</dd>
+      <dt>Rear ports</dt><dd>DSC · USB · HEADPHONES</dd>
+    </dl>
+    <p>FrSky Electronic Co., Ltd. · Made in China</p>
+  </div>
+</section>
+<section class="split" id="setup">
+  <div>
+    <div class="overline">02 / Setup</div>
+    <h2>From STM32 bootloader to USB joystick</h2>
+    <p>The computer runs a small joystick program in the radio’s RAM. Unplugging ends the session. Your installed firmware and OpenTX models stay in place.</p>
+    <a class="cta" href="https://github.com/rameerez/taranis-usb#first-use">Open setup instructions ↗</a>
+  </div>
+  <ol>
+    <li><strong>Connect by USB.</strong> Leave the power switch off and use the rear Mini-USB port with a data cable. The screen can stay dark.</li>
+    <li><strong>Check the model.</strong> Build the software, then run <code>python taranis.py probe</code>. Seeing <code>STM32 BOOTLOADER</code> (0483:DF11) alone cannot confirm the board.</li>
+    <li><strong>Pair and start.</strong> Approve the verified X9D Plus and local build. Start the joystick, then open the calibration panel.</li>
+    <li><strong>Calibrate once.</strong> Capture the resting positions, sweep the sticks, S1 and S2 knobs and LS and RS sliders. Save when all eight axes reach both ends.</li>
+  </ol>
+</section>
+<section class="split" id="controls">
+  <div>
+    <div class="overline">03 / Flight controls</div>
+    <h2>Which button is SF?</h2>
+    <p>SF is the long two-position switch on the top left. It reports B1, or Button 2 in games that count from 1. Try it for arm and disarm. SH springs back, making it a good reset switch while disarmed.</p>
+    <p>Choose <strong>Listen</strong> in the calibration panel, move a control and read its name and number. Then assign it in your game.</p>
+    <a href="{{ '/pilot-guide/' | relative_url }}">Explore the Mode 2 map and FPV settings →</a>
+  </div>
+  <div class="faq">
+    <h3>Common questions</h3>
+    <details open><summary>Can I fly without charging the battery?</summary><p>The tested transmitter worked over USB with a flat battery. The printed 7.2 V DC, 260 mA rating belongs to the transmitter. Never apply 7.2 V to USB. This program does not charge the battery.</p></details>
+    <details><summary>Why does the throttle stay above zero?</summary><p>Turn off Spring for a free-moving throttle. Sweep the entire left stick range and check that A2 reads −100% at the bottom. Select direct throttle in the simulator for 0% power there.</p></details>
+    <details><summary>How can I stop stick jitter?</summary><p>Capture center with your hands off the spring-loaded sticks. Start with the panel’s 2% center deadband and six-count noise threshold. Verify raw travel before adding more filtering in the game.</p></details>
+    <details><summary>Does it work with any PC game?</summary><p>The game needs generic USB HID joystick support. Hardware testing so far covers macOS and Chrome. Windows and Linux still need physical testing.</p></details>
+  </div>
+</section>
+<p class="fine">For private testing only. The shared <a href="https://pid.codes/1209/0001/">USB test identifier 1209:0001</a> is not unique. Never use it on hardware you distribute, sell or manufacture.</p>
