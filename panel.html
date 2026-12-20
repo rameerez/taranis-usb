@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taranis USB · Control check</title>
+<style>
+:root{color-scheme:dark;--base:#101416;--panel:#191e21;--line:#333b40;--ink:#f4f4ed;--dim:#a6b0b3;--green:#b7f176;--blue:#8dd3f2;--warn:#ffd098}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(1120px,94%);margin:24px auto 36px}
+header,.row,.bar,footer,.title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:20px}
+h1,h2,h3,p{margin:0}h1{font-size:23px;letter-spacing:-.7px}h2{font-size:18px;letter-spacing:-.3px}h3{font-size:14px}
+mark{color:var(--green);background:none}p,.muted,footer{color:var(--dim)}p{max-width:76ch;font-size:14px;margin-top:3px}
+code,.mono,output,.btn small,.num{font:13px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;font-variant-numeric:tabular-nums}
+.logo{border:2px solid var(--green);border-radius:8px;width:32px;height:32px;display:grid;place-items:center;transform:rotate(45deg) scale(.8)}
+.logo:after{content:'';height:12px;width:12px;background:var(--green);border-radius:50%}
+#status{color:var(--green);text-align:right;font-size:13px}
+#status:before{content:'●';display:inline-block;margin-right:6px}
+#status.lost,#notice{color:var(--warn)}
+section,details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+button,input{font:inherit}button{border:1px solid #435058;border-radius:9px;padding:10px 16px;font-weight:600;background:#242b2f;color:var(--ink);cursor:pointer;white-space:nowrap}button:hover{border-color:var(--ink)}button.primary{color:#172211;background:var(--green);border-color:transparent}button:disabled{opacity:.42;cursor:default}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.bar{margin-bottom:14px;min-height:98px;background:linear-gradient(110deg,#223323,#1b2425);border-color:#3a5036}.bar .actions,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#notice{font-size:14px;padding:0 0 12px}
+#notice:empty{display:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gimbals{display:grid;grid-template-columns:1fr 1fr;gap:24px;text-align:center;margin:15px 0 4px}
+.stick{width:100%;max-width:182px;margin:auto}
+.field{position:relative;aspect-ratio:1;border-radius:18px;background-color:#101517;
+ background-image:linear-gradient(90deg,transparent 49.5%,#50605e 50%,transparent 50.5%),linear-gradient(transparent 49.5%,#50605e 50%,transparent 50.5%),radial-gradient(#303a3e 1px,transparent 1.4px);
+ background-size:100% 100%,100% 100%,10% 10%;background-position:center;border:1px solid #465052; margin:12px 0 10px}
+.field:before{content:'';position:absolute;inset:23%;border-radius:50%;border:1px dashed #40504a}
+.dot{position:absolute;background:var(--green);border:2px solid #1c2822;box-shadow:0 0 0 2px var(--green),0 0 16px #abfa7655;height:14px;width:14px;top:50%;left:50%;border-radius:50%;transform:translate(-50%,-50%)}
+.stick output{display:block;color:var(--green)}
+#axes{padding-top:12px}
+.axis{display:grid;grid-template-columns:125px 1fr 64px;gap:10px;align-items:center;min-height:34px}
+.axis .num{text-align:right}
+.track{position:relative;border-radius:3px;background:#0f1518;height:7px}
+.track:after{content:'';position:absolute;left:50%;width:1px;background:#606e75;height:13px;top:-3px}
+.ind{position:absolute;height:100%;border-radius:3px;background:var(--green);left:0;top:0}
+.num{color:var(--green)}.tip{font-size:12px;margin:12px 0 0;color:var(--dim)}
+#buttons{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:14px 0 10px}
+.btn{padding:9px 5px;text-align:center;border-radius:8px;border:1px solid var(--line);background:#121719;font-weight:600;font-size:14px}
+.btn small{display:block;color:#9da9af;font-size:11px}
+.btn.done{border-color:#689854;color:#d4efa8}
+.btn.active{background:var(--green);color:#15200e;border-color:transparent}
+.btn.active small{color:#354b22}
+details,section.wide{margin-top:14px}
+summary{cursor:pointer;font-weight:600}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th,td{text-align:right;border-bottom:1px solid var(--line);font-size:13px;padding:8px 4px}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--dim);font-weight:500}td code{color:var(--blue)}
+input{accent-color:var(--green);cursor:pointer}
+input[type=checkbox]{width:17px;height:17px}
+input[type=number]{background:var(--base);border:1px solid #45535b;color:var(--ink);width:74px;padding:5px;border-radius:5px;cursor:text}
+.sliders{display:flex;gap:22px;flex-wrap:wrap;margin:15px 0}
+.sliders label{flex:1;min-width:170px;font-size:14px}input[type=range]{width:100%}
+footer{padding-top:18px;font-size:13px}.scroll{overflow-x:auto;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.bar,footer{align-items:flex-start;flex-direction:column}main{max-width:620px}.actions{width:100%}#buttons{grid-template-columns:repeat(4,1fr)}section,details{padding:15px}.field{max-width:175px}.gimbals{gap:20px}.stick output{font-size:11px}h1{font-size:20px}.title{gap:6px}.row{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="title"><div class="logo"></div><h1>Taranis USB</h1></div><div id="status" class="lost">Connecting…</div></header>
+<section class="bar"><div><h2 id="step">Check your controls</h2><p id="guide">Keep the power switch off and your game disarmed. Move a control to see its output.</p></div>
+<div class="actions"><button id="cancel" hidden>Cancel</button><button id="next" class="primary" disabled>Calibrate</button></div></section>
+<div id="notice" role="status"></div>
+<div class="grid">
+<section><div class="row"><h2>Sticks</h2><span class="mono muted">GAME OUTPUT</span></div>
+<div class="gimbals">
+<div class="stick"><h3>Left stick</h3><div class="field"><i class="dot" id="left"></i></div><output id="lv">—</output></div>
+<div class="stick"><h3>Right stick</h3><div class="field"><i class="dot" id="right"></i></div><output id="rv">—</output></div>
+</div><p class="tip">Top is positive. Left vertical at −100% is fully down.</p></section>
+<section><div class="row"><h2>Axis travel</h2><span id="travel" class="mono muted"></span></div><div id="axes"></div>
+<p class="tip" id="axisTip">Values include your current calibration.</p></section>
+</div>
+<section class="wide">
+<div class="row"><div><h2>Identify a control</h2><p id="identity" aria-live="polite">Find its name and number for any game. This check leaves your bindings alone.</p></div>
+<button id="listen">Listen</button></div></section>
+<section class="wide"><div class="row"><h2>Switches, trims &amp; keys</h2><div class="actions"><span id="coverage" class="mono muted"></span><button id="clear" style="padding:5px 10px;font-size:12px">Reset check</button></div></div>
+<div id="buttons"></div><p class="tip">Solid buttons are held. An outline marks both press and release. A three-position switch at center releases both contacts. B0 is button 1 in games that count from 1.</p></section>
+<details id="advanced"><summary>Calibration ranges &amp; response</summary>
+<p>Edit any axis independently. Reverse changes direction. Spring locks a small zone around the measured center. Leave it off for a free throttle.</p>
+<div class="scroll"><table><thead><tr><th>Axis</th><th>Raw</th><th>Minimum</th><th>Center</th><th>Maximum</th><th>Spring</th><th>Reverse</th></tr></thead><tbody id="ranges"></tbody></table></div>
+<div class="sliders" id="sliders"></div>
+<div class="actions"><button id="preview">Preview</button><button id="revert">Restore saved</button><button id="save" class="primary">Save profile</button><button id="export">Export</button><button id="import">Import</button><input id="file" type="file" accept=".json" hidden></div></details>
+<footer><span id="saveState">Settings stay on this computer.</span><span>X9D Plus · USB only</span></footer>
+</main>
+<script>
+/* APP_JS */
+</script>
+</body></html>

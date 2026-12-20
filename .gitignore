@@ -1,0 +1,15 @@
+/build/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.bin
+*.elf
+*.sha256
+*.lock
+*.csv
+*.jsonl
+.env
+.cache/
+.pytest_cache/
+.ruff_cache/
