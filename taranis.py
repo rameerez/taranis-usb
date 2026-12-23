@@ -154,20 +154,23 @@ class Dfu:
 
 
 @contextmanager
-def connected():
+def connected(expected=None):
     devices = list(usb.core.find(find_all=True, idVendor=0x0483, idProduct=0xDF11))
     require(len(devices) == 1, "Connect exactly one powered-off X9D Plus with a USB data cable.")
     dev = devices[0]
     try:
         require(dev.product == "STM32  BOOTLOADER" and dev.bcdDevice == 0x2200
                 and dev.serial_number, "Unexpected bootloader descriptor.")
+        serial = digest(dev.serial_number.encode("ascii"))
+        if expected is not None:
+            require(serial == expected, "Different radio. No interface claimed.")
         interface = dev.get_active_configuration()[(0, 0)]
         require((interface.bInterfaceClass, interface.bInterfaceSubClass,
                  interface.bInterfaceProtocol) == (254, 1, 2), "Unexpected USB interface.")
         usb.util.claim_interface(dev, 0)
         dfu = Dfu(dev)
         dfu.idle(initial=True)
-        yield dfu, digest(dev.serial_number.encode("ascii"))
+        yield dfu, serial
     finally:
         usb.util.dispose_resources(dev)
 
@@ -184,8 +187,12 @@ def active():
     return False
 
 
-def execute(command):
+def execute(command, *, automatic=False):
+    if automatic:
+        require(command == "start", "Automatic mode only supports start.")
     if active():
+        if automatic:
+            return  # Do not change calibration or interrupt a game in progress.
         if command == "start":
             restore()
         print(f"{PRODUCT} is already connected. Unplug USB to leave joystick mode.")
@@ -194,7 +201,8 @@ def execute(command):
         require(PIN.is_file(), "First run python3 taranis.py pair --model x9d-plus")
         approved = PIN.read_text().splitlines()
         require(len(approved) == 2, "Invalid local pairing. Pair again.")
-    with connected() as (dfu, serial):
+    connection = connected(expected=approved[0]) if automatic else connected()
+    with connection as (dfu, serial):
         if command == "start":
             require(serial == approved[0], "Different radio. No download attempted.")
         version, fingerprint = dfu.identify()

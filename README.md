@@ -2,7 +2,7 @@
 
 Use a **FrSky Taranis X9D Plus (X9D+)** as a USB HID joystick for FPV drone simulators and games, even with a dead battery. On the tested pre-2019 OpenTX radio, a Mini-USB data cable powered the controls with the switch **OFF** and the screen dark. The program runs in RAM until you unplug it. No firmware flashing or trainer cable is required.
 
-[Project website](https://rameerez.github.io/taranis-usb/) · [Identify your radio](#is-my-taranis-x9d-compatible) · [Set up the joystick](#first-use) · [FPV controls and button map](docs/pilot-guide.md) · [Troubleshooting](#troubleshooting)
+[Project website](https://rameerez.github.io/taranis-usb/) · [Identify your radio](#is-my-taranis-x9d-compatible) · [Set up the joystick](#first-use) · [Automatic reconnect](#automatic-reconnect) · [FPV controls and button map](docs/pilot-guide.md) · [Troubleshooting](#troubleshooting)
 
 - **8 analog axes** with measured endpoints, independent centers, reversal and noise suppression.
 - **28 digital inputs** including both ends of each three-position switch, both trim sets and all six front keys.
@@ -70,15 +70,47 @@ python taranis.py calibrate
 
 For a typical Mode 2 setup, the left stick at the bottom should show **0% / −100%**, and the right should show **0% / 0%** at rest. In a game, the bottom of the throttle axis should command **0% power**. Start with **SF** for maintained arm/disarm and **SH** for reset while disarmed. See the [pilot guide](docs/pilot-guide.md) for the other controls.
 
+## Automatic reconnect
+
+After pairing and **saving calibration**, try the watcher once. From the project directory, keep this terminal open while you play.
+
+```sh
+.venv/bin/python autoconnect.py run
+```
+
+With the simulator disarmed, unplug USB and reconnect the powered-off radio. Allow several seconds for verification, then focus the game and move a stick. Check the game sees eight axes and 28 buttons. The watcher runs locally, detects the paired bootloader and reuses the checked RAM loader. It never builds, pairs, flashes or changes a running joystick. Each new USB attachment gets one attempt. On failure check the cable, build and profile before trying again.
+
+For hands-off startup on **macOS** or a **Linux desktop with systemd**, stop the foreground watcher with Ctrl+C, then opt in once.
+
+```sh
+.venv/bin/python autoconnect.py install
+```
+
+This starts a per-user background process and launches it at login. It checks the USB bus about once a second, even with no browser open. Keep the checkout and virtual environment at their current paths. Only install from a trusted local directory. Do not run a second watcher or a manual loader at the same time.
+
+Before using firmware tools or moving the checkout, unplug the radio and **remove the login item** from the same directory. This leaves pairing and calibration in place.
+
+```sh
+.venv/bin/python autoconnect.py remove
+```
+
+Linux hardware remains unverified. Windows has no supported background installer here. For another transmitter, try its built-in USB Joystick mode with RF off. A generic STM32 bootloader does not establish compatibility.
+
+### Using a coding agent
+
+Copy this request to an agent running on the computer with the USB cable. Pairing, a physical calibration sweep and confirming the hardware need the pilot.
+
+> Help me connect a FrSky Taranis to a simulator. Check for a working joystick first. Review https://github.com/rameerez/taranis-usb and use a local virtual environment. For private simulator use only, verify the pre-2019 X9D Plus model and supported OpenTX probe result. Ask me to confirm before pairing or loading RAM. Never flash, change USB drivers, bypass a check, upload identifiers or run the loader as root. Keep the radio off and aircraft disconnected. Help me save calibration, test reconnect and optionally enable login startup with my permission. Leave the game disarmed.
+
 ## Next session
 
-Plug in the powered-off radio. From the repository directory, run just this command.
+With auto-connect on, plug in the powered-off radio and wait for the joystick. For manual startup with the watcher off, run this command from the repository directory.
 
 ```sh
 .venv/bin/python taranis.py start
 ```
 
-Open your game, select **Taranis USB X9D Plus** and move a control with the game in focus. Unplug USB to end the temporary session. Run `start` again after reconnecting. To check inputs later, run `.venv/bin/python taranis.py calibrate` and press **Listen**. The panel identifies a control without editing any game's bindings.
+Open your game, select **Taranis USB X9D Plus** and move a control with the game in focus. Unplug USB to end the temporary session. If the watcher is off, run `start` again after reconnecting. To check inputs later, run `.venv/bin/python taranis.py calibrate` and press **Listen**. The panel identifies a control without editing any game's bindings.
 
 ### Moving to another computer
 

@@ -49,6 +49,7 @@ description: "Use a pre-2019 FrSky Taranis X9D+ as a USB joystick with a dead ba
     <li><strong>Check the model.</strong> Build the software, then run <code>python taranis.py probe</code>. Seeing <code>STM32 BOOTLOADER</code> (0483:DF11) alone cannot confirm the board.</li>
     <li><strong>Pair and start.</strong> Approve the verified X9D Plus and local build. Start the joystick, then open the calibration panel.</li>
     <li><strong>Calibrate once.</strong> Capture the resting positions, sweep the sticks, S1 and S2 knobs and LS and RS sliders. Save when all eight axes reach both ends.</li>
+    <li><strong>Reconnect automatically.</strong> After saving calibration, try <code>python autoconnect.py run</code>. <a href="https://github.com/rameerez/taranis-usb#automatic-reconnect">Set up login startup or copy the instructions for your agent ↗</a></li>
   </ol>
 </section>
 <section class="split" id="controls">
