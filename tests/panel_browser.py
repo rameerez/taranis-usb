@@ -10,6 +10,7 @@ defaults = dict(ranges=[[0, 2048, 4095]]*8, centered=11, invert=0, dead=20, marg
 state = dict(raw=[2047,2047,600,2047,1100,3200,2100,2000], output=[2047,2047,0,2047,300,3400,2100,2700],
              buttons=0, profile=defaults, unsaved=False)
 calls = []
+reads = []
 
 
 def route(r):
@@ -21,7 +22,9 @@ def route(r):
     assert url.startswith("http://localhost/")
     assert r.request.headers["x-local-session"] == "test"
     cmd = url.split("/")[-1]
-    if cmd != "state":
+    if cmd == "state":
+        reads.append(cmd)
+    else:
         calls.append(cmd)
         if cmd in ("preview", "save"):
             state.update(profile=json.loads(r.request.post_data), unsaved=cmd=="preview")
@@ -40,6 +43,20 @@ with sync_playwright() as playwright:
     p.route("**/*",route)
     p.goto("http://localhost/#test")
     p.wait_for_selector("#next:enabled")
+    p.click("#listen")
+    p.evaluate("""() => {
+      document.hasFocus = () => false;
+      window.dispatchEvent(new Event('blur'));
+    }""")
+    p.get_by_text("Paused · focus this tab to resume").wait_for()
+    p.wait_for_timeout(120)
+    paused = len(reads)
+    p.wait_for_timeout(550)
+    assert len(reads) == paused
+    assert p.locator("#listen").inner_text() == "Listen"
+    p.evaluate("delete document.hasFocus")
+    p.wait_for_selector("#next:enabled")
+    assert len(reads) > paused
     assert p.locator(".btn").count() == 28
     assert p.locator("#lv").inner_text() == "0.0% / -100.0%"
     state.update(buttons=2)
@@ -70,6 +87,15 @@ with sync_playwright() as playwright:
         p.wait_for_selector("#b2.active")
         p.screenshot(path=str(root/"docs/panel.png"),full_page=True)
     p.click("#next")
+    p.click("#next")
+    p.evaluate("""() => {
+      Object.defineProperty(document, 'hidden', {value: true, configurable: true});
+      document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    p.get_by_text("Capture interrupted.",exact=False).wait_for()
+    p.evaluate("delete document.hidden")
+    p.wait_for_selector("#next:enabled")
+    assert p.locator("#next").inner_text() == "Capture centers"
     p.click("#next")
     p.get_by_text("Measure the stops",exact=False).wait_for()
     p.click("#next")

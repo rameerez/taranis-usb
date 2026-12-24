@@ -196,19 +196,37 @@ $("file").onchange=async e=>{
   }catch(err){say(err.message);}
   e.target.value="";
 };
+// Calibration feature requests share the USB device with real-time joystick
+// reports. An inactive calibration tab must never keep requesting them.
+const observing=()=>!document.hidden && document.hasFocus();
+function suspend(){
+  last=null;
+  if(listening)identify("Listen canceled. Return to this tab to try again.");
+  if(start){
+    start=0;zeroes=[];
+    $("next").textContent=steps.resting[2];
+    say("Capture interrupted. Keep this tab focused and capture centers again.");
+  }
+  $("next").disabled=true;
+  $("status").textContent="Paused · focus this tab to resume";
+}
+window.addEventListener("blur",suspend);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)suspend();});
 async function loop(){
   try{
+    if(!observing()){suspend();return;}
     if(!busy){
       const s=await request("state");
-      if(!busy)render(s);
+      if(!busy && observing())render(s);
     }
   }catch(e){
+    if(!observing())return;
     last=null;
     if(listening)identify("Connection lost. Reopen calibration.");
     $("status").textContent="Disconnected · reopen calibration";
     $("status").classList.add("lost");
     $("next").disabled=true;
     start=0;
-  }finally{setTimeout(loop,$("status").classList.contains("lost")?650:30);}
+  }finally{setTimeout(loop,!observing()?250:$("status").classList.contains("lost")?650:30);}
 }
 loop();

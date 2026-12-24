@@ -70,6 +70,8 @@ python taranis.py calibrate
 
 For a typical Mode 2 setup, the left stick at the bottom should show **0% / −100%**, and the right should show **0% / 0%** at rest. In a game, the bottom of the throttle axis should command **0% power**. Start with **SF** for maintained arm/disarm and **SH** for reset while disarmed. See the [pilot guide](docs/pilot-guide.md) for the other controls.
 
+Keep the calibration tab focused while measuring. Switch back to your game to pause calibration reads. An interrupted center capture needs to be repeated. Close the calibration tab before a long flight.
+
 ## Automatic reconnect
 
 After pairing and **saving calibration**, try the watcher once. From the project directory, keep this terminal open while you play.
@@ -130,6 +132,8 @@ Build and pair on that computer. In **Calibration ranges & response**, use **Exp
 | Wrong direction | Change **Reverse** for that axis or invert it in the game. Use one layer only. |
 | A three-way switch seems to have no middle button | Middle releases both contacts. Move to an end while listening. |
 | Game ignores the controller | Focus the tab and press a key on the radio. Check that the game supports generic HID, since Xbox-only games may require a separate mapper. |
+| A game sees six axes instead of eight | On the tested Mac, Firefox exposed the four stick axes, S1, S2 and all 28 buttons. Chrome also exposed LS and RS. Games can support both counts for the named Taranis USB X9D Plus. Never identify the model from the shared USB ID alone. |
+| Sticks freeze together | Close calibration and diagnostic tools that request HID feature reports. Test with the game alone. For timing checks, read the regular joystick stream passively. |
 
 ## How it works
 
